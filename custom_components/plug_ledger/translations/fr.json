@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Plug Ledger : l'hôte de Home Assistant",
+        "description": "Avant le coût d'un logement ou de plusieurs appareils, le coût du cœur de votre domotique. Choisissez le capteur d'énergie (kWh) de la prise ou du compteur qui alimente la machine où tourne Home Assistant.",
+        "data": {
+          "host_entity": "Énergie de l'hôte Home Assistant",
+          "host_name": "Nom",
+          "admin_notify_target": "Téléphone admin"
+        },
+        "data_description": {
+          "host_entity": "Un capteur d'énergie cumulée (kWh, Wh ou MWh). Sur un hyperviseur, il mesure toute la machine, pas seulement Home Assistant.",
+          "host_name": "Nom de l'appareil créé pour l'hôte.",
+          "admin_notify_target": "Cible de notification pour le rappel de la date de relevé. Proposée d'après les autres intégrations SDR."
+        }
+      },
+      "contract": {
+        "title": "Contrat et période de facturation",
+        "description": "Prix au kWh, toutes taxes comprises, dans la devise de Home Assistant. Renseignez le prix de base, ou les prix heures pleines et heures creuses avec les plages d'heures creuses.",
+        "data": {
+          "tariff_type": "Contrat",
+          "price_base": "Prix de base au kWh",
+          "price_hp": "Prix heures pleines au kWh",
+          "price_hc": "Prix heures creuses au kWh",
+          "hc_ranges": "Plages d'heures creuses",
+          "last_reading": "Dernier relevé du compteur",
+          "next_reading": "Prochain relevé (estimé)"
+        },
+        "data_description": {
+          "hc_ranges": "Heures locales, par exemple 22:30-06:30 ou 01:00-07:00, 12:00-14:00.",
+          "last_reading": "Date du relevé sur votre dernière facture : début de la période de facturation en cours.",
+          "next_reading": "Date annoncée par votre dernière facture (approximative). Vous saisirez la date réelle à réception de la prochaine facture."
+        }
+      },
+      "reconfigure": {
+        "title": "Hôte de Home Assistant",
+        "description": "Changer le capteur d'énergie de la machine où tourne Home Assistant.",
+        "data": {
+          "host_entity": "Énergie de l'hôte Home Assistant",
+          "host_name": "Nom"
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Cette entité n'existe pas (encore).",
+      "not_energy": "Choisissez un capteur d'énergie (classe energy).",
+      "unsupported_unit": "Unité non prise en charge : kWh, Wh ou MWh attendu.",
+      "price_required": "Obligatoire pour ce contrat.",
+      "invalid_ranges": "Plages non comprises. Exemple : 22:30-06:30, 12:00-14:00.",
+      "next_before_last": "Le prochain relevé doit venir après le dernier."
+    },
+    "abort": {
+      "single_instance_allowed": "Plug Ledger est déjà configurée. Ajoutez les appareils mesurés depuis sa page.",
+      "reconfigure_successful": "L'hôte de Home Assistant a été changé."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options de Plug Ledger",
+        "description": "La version 0.1 applique les prix actuels à tous les jours passés. Les tarifs datés (correction ou modification) arrivent avec la prochaine version.",
+        "data": {
+          "tariff_type": "Contrat",
+          "price_base": "Prix de base au kWh",
+          "price_hp": "Prix heures pleines au kWh",
+          "price_hc": "Prix heures creuses au kWh",
+          "hc_ranges": "Plages d'heures creuses",
+          "last_reading": "Dernier relevé du compteur",
+          "next_reading": "Prochain relevé (estimé)",
+          "admin_notify_target": "Téléphone admin"
+        },
+        "data_description": {
+          "hc_ranges": "Heures locales, par exemple 22:30-06:30 ou 01:00-07:00, 12:00-14:00. Un changement s'applique à l'énergie mesurée à partir de maintenant."
+        }
+      }
+    },
+    "error": {
+      "price_required": "Obligatoire pour ce contrat.",
+      "invalid_ranges": "Plages non comprises. Exemple : 22:30-06:30, 12:00-14:00.",
+      "next_before_last": "Le prochain relevé doit venir après le dernier."
+    }
+  },
+  "config_subentries": {
+    "source": {
+      "entry_type": "Appareil mesuré",
+      "initiate_flow": {
+        "user": "Ajouter un appareil mesuré"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter un appareil mesuré",
+          "description": "Une prise connectée, un module fil pilote avec mesure, un compteur modulaire… Choisissez son capteur d'énergie (kWh). Un capteur en watts seulement : créez d'abord un compteur en kWh avec l'entrée native « Intégrale ».",
+          "data": {
+            "entity_id": "Capteur d'énergie",
+            "name": "Nom"
+          }
+        }
+      },
+      "error": {
+        "already_followed": "Ce capteur est déjà suivi par Plug Ledger.",
+        "entity_not_found": "Cette entité n'existe pas (encore).",
+        "not_energy": "Choisissez un capteur d'énergie (classe energy).",
+        "unsupported_unit": "Unité non prise en charge : kWh, Wh ou MWh attendu."
+      }
+    }
+  },
+  "selector": {
+    "tariff_type": {
+      "options": {
+        "base": "Base (prix unique)",
+        "hp_hc": "Heures pleines / heures creuses"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cost_yesterday": {
+        "name": "Coût hier"
+      },
+      "cost_last_7_days": {
+        "name": "Coût 7 derniers jours"
+      },
+      "cost_current_month": {
+        "name": "Coût du mois"
+      },
+      "cost_billing_period": {
+        "name": "Coût facture en cours"
+      },
+      "cost_projected_billing_period": {
+        "name": "Coût projeté facture en cours"
+      },
+      "admin_notify_target": {
+        "name": "Téléphone admin"
+      }
+    }
+  },
+  "issues": {
+    "reading_date_passed": {
+      "title": "Date de relevé atteinte",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Date réelle du relevé",
+            "description": "La date de relevé estimée ({date}) est atteinte. À réception de la facture, saisissez la date réelle du relevé qui y figure : elle clôt la période de facturation. Saisissez ensuite la prochaine date estimée annoncée par la facture.",
+            "data": {
+              "last_reading": "Date réelle du relevé",
+              "next_reading": "Prochain relevé (estimé)"
+            }
+          }
+        },
+        "error": {
+          "next_before_last": "Le prochain relevé doit venir après le dernier."
+        },
+        "abort": {
+          "entry_not_found": "Plug Ledger n'est plus configurée."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_options": {
+      "message": "Les options de Plug Ledger sont illisibles ({error}). Ouvrez les options et enregistrez-les de nouveau."
+    }
+  }
+}

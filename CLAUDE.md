@@ -1,0 +1,13 @@
+# Plug Ledger — notes for AI agents
+
+- Domain `plug_ledger`, repository `systemedomotiqueresilient/ha-plug-ledger`. Name checked free on 2026-12-12 and 2026-12-13 (HACS default, HA core, GitHub; HACS domains not reachable from the sandbox: check again just before the catalog PR).
+- Project card: Evernote notebook of the agents, note 25. Read it before any change. Catalog freeze: only what is needed to enter the catalog until the hacs/default PR is merged.
+- Rules (SDR): no third-party service, no new Python dependency, FR/EN texts (`translations/` only, no `strings.json`), `ruff check` clean, coverage ≥ 95 % (`.coveragerc`, admin_phone.py excluded), VERSION consistent with `manifest.json`, `const.py` and README, CHANGELOG and ROADMAP kept up to date, commits signed `systemedomotiqueresilient` with the GitHub noreply address. Never write user YAML.
+- Minimum HA: 2026.3.
+- Logging: never WARNING for normal situations (Bug Beacon turns WARNING+ into repairs).
+- Design: the ledger stores **energy** per source and local day, `[peak, off-peak]`, never cost; cost = energy × tariff when read (dated tariffs in 0.2 will apply to the past). Split as it happens (`tariff.split_interval`, UTC arithmetic: same-zone local datetimes subtract as wall-clock times).
+- Sources: the host (`entry.data`, mandatory) and subentries of type `source`. One service device per source; entities of a subentry carry `config_subentry_id`. The update listener reloads the entry on any change (options, data, subentries).
+- Shared files copied unchanged from ha-sdr (main 4facc19): `admin_phone.py` 1.3.0, `tools/iqs_check.py` 1.1.0 (SHA-256 checked by tests/test_quality_scale.py), `tools/check_manifest.py`.
+- Dev: `pip install -r requirements_test.txt pytest-cov && pytest --cov && ruff check . && ruff format --check .`
+- Publication (Evernote notes 00 and 04): README with Marketplace then HACS sections inside `ha-marketplace:exclude` markers; manifest `categories` = energy.meters_monitoring (to validate by Mathieu); release tag = manifest version.
+- Mathieu's local clones live under C:\Users\Mathieu\Documents\Gits.

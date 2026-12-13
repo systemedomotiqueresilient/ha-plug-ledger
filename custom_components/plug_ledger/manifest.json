@@ -1,0 +1,22 @@
+{
+  "domain": "plug_ledger",
+  "name": "Plug Ledger",
+  "after_dependencies": [
+    "repairs"
+  ],
+  "categories": [
+    "energy.meters_monitoring"
+  ],
+  "codeowners": [
+    "@systemedomotiqueresilient"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/systemedomotiqueresilient/ha-plug-ledger",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-plug-ledger/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

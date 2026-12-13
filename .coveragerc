@@ -1,0 +1,13 @@
+# Couverture de test, norme SDR : 95 % au moins, mesurés sur le code propre à
+# l'intégration. Les modules communs copiés de ha-sdr y sont testés : exclus ici.
+# Copier en .coveragerc à la racine du dépôt et remplacer plug_ledger.
+[run]
+source = custom_components/plug_ledger
+omit =
+    custom_components/plug_ledger/admin_phone.py
+    custom_components/plug_ledger/hub_sdr/*
+
+[report]
+fail_under = 95
+show_missing = True
+skip_covered = True

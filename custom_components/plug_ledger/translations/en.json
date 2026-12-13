@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Plug Ledger: the Home Assistant host",
+        "description": "Before the cost of a home or of several devices, the cost of the heart of your home automation. Choose the energy sensor (kWh) of the plug or meter that powers the machine running Home Assistant.",
+        "data": {
+          "host_entity": "Energy of the Home Assistant host",
+          "host_name": "Name",
+          "admin_notify_target": "Admin phone"
+        },
+        "data_description": {
+          "host_entity": "A cumulative energy sensor (kWh, Wh or MWh). On a hypervisor, it measures the whole machine, not only Home Assistant.",
+          "host_name": "Name of the device created for the host.",
+          "admin_notify_target": "Notification target for the reading date reminder. Suggested from the other SDR integrations."
+        }
+      },
+      "contract": {
+        "title": "Contract and billing period",
+        "description": "Prices per kWh, taxes included, in the currency of Home Assistant. Fill the base price, or the peak and off-peak prices with the off-peak ranges.",
+        "data": {
+          "tariff_type": "Contract",
+          "price_base": "Base price per kWh",
+          "price_hp": "Peak price per kWh",
+          "price_hc": "Off-peak price per kWh",
+          "hc_ranges": "Off-peak ranges",
+          "last_reading": "Last meter reading",
+          "next_reading": "Next reading (estimated)"
+        },
+        "data_description": {
+          "hc_ranges": "Local times, for example 22:30-06:30 or 01:00-07:00, 12:00-14:00.",
+          "last_reading": "Date of the reading on your last bill: start of the current billing period.",
+          "next_reading": "Date announced by your last bill (approximate). You will enter the actual date when the next bill arrives."
+        }
+      },
+      "reconfigure": {
+        "title": "Home Assistant host",
+        "description": "Change the energy sensor of the machine running Home Assistant.",
+        "data": {
+          "host_entity": "Energy of the Home Assistant host",
+          "host_name": "Name"
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "This entity does not exist (yet).",
+      "not_energy": "Choose an energy sensor (device class energy).",
+      "unsupported_unit": "Unsupported unit: kWh, Wh or MWh expected.",
+      "price_required": "Required for this contract.",
+      "invalid_ranges": "Ranges not understood. Example: 22:30-06:30, 12:00-14:00.",
+      "next_before_last": "The next reading must come after the last one."
+    },
+    "abort": {
+      "single_instance_allowed": "Plug Ledger is already set up. Add measured devices from its page.",
+      "reconfigure_successful": "The Home Assistant host has been changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Plug Ledger options",
+        "description": "Version 0.1 applies the current prices to every past day. Dated tariffs (correction or change) come with the next version.",
+        "data": {
+          "tariff_type": "Contract",
+          "price_base": "Base price per kWh",
+          "price_hp": "Peak price per kWh",
+          "price_hc": "Off-peak price per kWh",
+          "hc_ranges": "Off-peak ranges",
+          "last_reading": "Last meter reading",
+          "next_reading": "Next reading (estimated)",
+          "admin_notify_target": "Admin phone"
+        },
+        "data_description": {
+          "hc_ranges": "Local times, for example 22:30-06:30 or 01:00-07:00, 12:00-14:00. A change applies to the energy measured from now on."
+        }
+      }
+    },
+    "error": {
+      "price_required": "Required for this contract.",
+      "invalid_ranges": "Ranges not understood. Example: 22:30-06:30, 12:00-14:00.",
+      "next_before_last": "The next reading must come after the last one."
+    }
+  },
+  "config_subentries": {
+    "source": {
+      "entry_type": "Measured device",
+      "initiate_flow": {
+        "user": "Add measured device"
+      },
+      "step": {
+        "user": {
+          "title": "Add a measured device",
+          "description": "A smart plug, a pilot wire module with metering, a DIN rail meter… Choose its energy sensor (kWh). A sensor in watts only: first create a kWh meter with the built-in Integral helper.",
+          "data": {
+            "entity_id": "Energy sensor",
+            "name": "Name"
+          }
+        }
+      },
+      "error": {
+        "already_followed": "This sensor is already followed by Plug Ledger.",
+        "entity_not_found": "This entity does not exist (yet).",
+        "not_energy": "Choose an energy sensor (device class energy).",
+        "unsupported_unit": "Unsupported unit: kWh, Wh or MWh expected."
+      }
+    }
+  },
+  "selector": {
+    "tariff_type": {
+      "options": {
+        "base": "Base (single price)",
+        "hp_hc": "Peak / off-peak"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cost_yesterday": {
+        "name": "Cost yesterday"
+      },
+      "cost_last_7_days": {
+        "name": "Cost last 7 days"
+      },
+      "cost_current_month": {
+        "name": "Cost this month"
+      },
+      "cost_billing_period": {
+        "name": "Cost current bill"
+      },
+      "cost_projected_billing_period": {
+        "name": "Projected cost current bill"
+      },
+      "admin_notify_target": {
+        "name": "Admin phone"
+      }
+    }
+  },
+  "issues": {
+    "reading_date_passed": {
+      "title": "Meter reading date reached",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Actual meter reading date",
+            "description": "The estimated reading date ({date}) has come. When the bill arrives, enter the actual reading date printed on it: it closes the billing period. Then enter the next estimated date announced by the bill.",
+            "data": {
+              "last_reading": "Actual reading date",
+              "next_reading": "Next reading (estimated)"
+            }
+          }
+        },
+        "error": {
+          "next_before_last": "The next reading must come after the last one."
+        },
+        "abort": {
+          "entry_not_found": "Plug Ledger is no longer set up."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_options": {
+      "message": "Plug Ledger options cannot be read ({error}). Open the options and save them again."
+    }
+  }
+}

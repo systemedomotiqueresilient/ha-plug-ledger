@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "sensor": {
+      "cost_yesterday": {
+        "default": "mdi:calendar-today"
+      },
+      "cost_last_7_days": {
+        "default": "mdi:calendar-week"
+      },
+      "cost_current_month": {
+        "default": "mdi:calendar-month"
+      },
+      "cost_billing_period": {
+        "default": "mdi:receipt-text"
+      },
+      "cost_projected_billing_period": {
+        "default": "mdi:chart-timeline-variant"
+      },
+      "admin_notify_target": {
+        "default": "mdi:cellphone-message"
+      }
+    }
+  }
+}
