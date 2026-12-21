@@ -121,6 +121,10 @@ The ledger file of the integration is deleted with it: a new setup starts a new 
 
 No internet access, no account, no telemetry. Diagnostics hide the admin phone and contain no measurement history.
 
+## Contributing
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ---
 
 ## Français
@@ -173,6 +177,10 @@ Home Assistant **2026.3** ou plus récent.
 ### Suppression
 
 *Paramètres → Appareils et services → Plug Ledger → ⋮ → Supprimer*. Le fichier du registre de l'intégration est supprimé avec elle : une nouvelle installation repart d'un registre vide.
+
+### Contribuer
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

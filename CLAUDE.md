@@ -11,3 +11,6 @@
 - Dev: `pip install -r requirements_test.txt pytest-cov && pytest --cov && ruff check . && ruff format --check .`
 - Publication (Evernote notes 00 and 04): README with Marketplace then HACS sections inside `ha-marketplace:exclude` markers; manifest `categories` = energy.meters_monitoring (to validate by Mathieu); release tag = manifest version.
 - Mathieu's local clones live under C:\Users\Mathieu\Documents\Gits.
+- Review of the catalog PR (hacs/default #16790): never comment. After a change request AND after each merge of another PR, have Mathieu check on the PR page: (1) not a draft, (2) no conflict in "Merge info", (3) checks green. A documentation-only commit (no code, no manifest, no release) may go to main during the review.
+- End of each version: site card `src/content/integrations/plug-ledger.md` in systemedomotiqueresilient/sdr-site; Plug Ledger row of `SUIVI.md` in systemedomotiqueresilient/sdr-suivi-integrations.
+- Next allowed version: README.md (English) + README.fr.md from ha-sdr templates 1.0.0; hub_sdr 0.3.3 when the hub brick is added; keep CONTRIBUTING.md identical to ha-sdr templates (1.1.0, SHA-256 b3a2985a…cf394).
