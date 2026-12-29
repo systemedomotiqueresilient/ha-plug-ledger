@@ -16,7 +16,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.plug_ledger.const import DOMAIN
 
-from .conftest import ENERGY, OPTIONS
+from .conftest import ENERGY, OPTIONS, OPTIONS_V12
 
 HOST_MONTH = "sensor.lenovo_proxmox_cost_this_month"
 
@@ -34,7 +34,7 @@ def _entry(data_host: str, minor_version: int = 2) -> MockConfigEntry:
         version=1,
         minor_version=minor_version,
         data={"host_entity": data_host, "host_name": "Lenovo Proxmox"},
-        options=dict(OPTIONS),
+        options=dict(OPTIONS_V12),
     )
 
 
@@ -95,7 +95,10 @@ async def test_migration_keeps_the_baseline(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entry.minor_version == 2
+    assert entry.minor_version == 3
+    assert entry.options["tariffs"][0]["from"] == ""
+    assert entry.options["tariffs"][0]["price_hp"] == 0.25
+    assert entry.options["bills"] == [{"reading_date": "2026-09-21"}]
     assert entry.data["host_entity"] == host.id
     migrated = entry.subentries[subentry.subentry_id]
     assert migrated.data["entity_id"] == plug.id
@@ -157,13 +160,11 @@ async def test_flows_store_the_registry_id(hass: HomeAssistant, europe) -> None:
         result["flow_id"], {"host_entity": host.entity_id, "host_name": "PC"}
     )
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {
-            "tariff_type": "base",
-            "price_base": 0.2,
-            "last_reading": "2026-09-21",
-            "next_reading": "2027-09-18",
-        },
+        result["flow_id"], {"tariff_type": "base"}
+    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"price_base": 0.2})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"last_reading": "2026-09-21", "next_reading": "2027-09-18"}
     )
     entry = result["result"]
     assert entry.data["host_entity"] == host.id

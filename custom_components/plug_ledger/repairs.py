@@ -8,10 +8,16 @@ from typing import Any
 from homeassistant import data_entry_flow
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import selector
-import voluptuous as vol
 
-from .const import CONF_LAST_READING, CONF_NEXT_READING, ISSUE_READING_DUE
+from .billing import apply_bill
+from .config_flow import bill_schema
+from .const import (
+    CONF_INDEX_HC,
+    CONF_INDEX_HP,
+    CONF_NEXT_READING,
+    CONF_READING_DATE,
+    ISSUE_READING_DUE,
+)
 
 
 class ReadingDateFlow(RepairsFlow):
@@ -30,35 +36,29 @@ class ReadingDateFlow(RepairsFlow):
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> data_entry_flow.FlowResult:
-        """Actual reading date, and the estimated next one."""
+        """Actual reading date, estimated next one, and the meter index."""
         entry = self.hass.config_entries.async_get_entry(self._entry_id)
         if entry is None:
             return self.async_abort(reason="entry_not_found")
         errors: dict[str, str] = {}
         if user_input is not None:
-            last = date.fromisoformat(str(user_input[CONF_LAST_READING]))
-            following = date.fromisoformat(str(user_input[CONF_NEXT_READING]))
-            if following <= last:
-                errors[CONF_NEXT_READING] = "next_before_last"
-            else:
-                self.hass.config_entries.async_update_entry(
-                    entry,
-                    options={
-                        **entry.options,
-                        CONF_LAST_READING: last.isoformat(),
-                        CONF_NEXT_READING: following.isoformat(),
-                    },
-                )
+            new, errors = apply_bill(
+                entry.options,
+                reading=date.fromisoformat(str(user_input[CONF_READING_DATE])),
+                following=date.fromisoformat(str(user_input[CONF_NEXT_READING])),
+                index_hp=user_input.get(CONF_INDEX_HP),
+                index_hc=user_input.get(CONF_INDEX_HC),
+            )
+            if not errors:
+                self.hass.config_entries.async_update_entry(entry, options=new)
                 return self.async_create_entry(data={})
         due = date.fromisoformat(entry.options[CONF_NEXT_READING])
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_LAST_READING, default=due.isoformat()): selector.DateSelector(),
-                vol.Required(
-                    CONF_NEXT_READING, default=(due + timedelta(days=365)).isoformat()
-                ): selector.DateSelector(),
-            }
-        )
+        defaults = {
+            CONF_READING_DATE: due.isoformat(),
+            CONF_NEXT_READING: (due + timedelta(days=365)).isoformat(),
+            **(user_input or {}),
+        }
+        schema = bill_schema(defaults, CONF_READING_DATE)
         return self.async_show_form(
             step_id="confirm",
             data_schema=schema,

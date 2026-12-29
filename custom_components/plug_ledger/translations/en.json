@@ -16,21 +16,51 @@
         }
       },
       "contract": {
-        "title": "Contract and billing period",
-        "description": "Prices per kWh, taxes included, in the currency of Home Assistant. Fill the base price, or the peak and off-peak prices with the off-peak ranges.",
+        "title": "Contract",
+        "description": "Choose the type of your electricity contract. The next screen only asks for the prices of this contract.",
         "data": {
-          "tariff_type": "Contract",
-          "price_base": "Base price per kWh",
+          "tariff_type": "Contract"
+        }
+      },
+      "prices_base": {
+        "title": "Base contract prices",
+        "description": "Price per kWh, taxes included, in the currency of Home Assistant.",
+        "data": {
+          "price_base": "Price per kWh",
+          "subscription": "Subscription per month"
+        },
+        "data_description": {
+          "subscription": "Standing charge per month, taxes included. It is shown apart, for the whole home: it does not belong to one device."
+        }
+      },
+      "prices_hp_hc": {
+        "title": "Peak / off-peak prices",
+        "description": "Prices per kWh, taxes included, in the currency of Home Assistant, and your off-peak ranges.",
+        "data": {
           "price_hp": "Peak price per kWh",
           "price_hc": "Off-peak price per kWh",
           "hc_ranges": "Off-peak ranges",
-          "last_reading": "Last meter reading",
-          "next_reading": "Next reading (estimated)"
+          "subscription": "Subscription per month"
         },
         "data_description": {
           "hc_ranges": "Local times, for example 22:30-06:30 or 01:00-07:00, 12:00-14:00.",
+          "subscription": "Standing charge per month, taxes included. It is shown apart, for the whole home: it does not belong to one device."
+        }
+      },
+      "billing": {
+        "title": "Billing period",
+        "description": "From your last bill: the reading date and the next one it announces. The meter index is optional.",
+        "data": {
+          "last_reading": "Last meter reading",
+          "next_reading": "Next reading (estimated)",
+          "index_hp": "Meter index (base, or peak)",
+          "index_hc": "Off-peak meter index"
+        },
+        "data_description": {
           "last_reading": "Date of the reading on your last bill: start of the current billing period.",
-          "next_reading": "Date announced by your last bill (approximate). You will enter the actual date when the next bill arrives."
+          "next_reading": "Date announced by your last bill (approximate). You will enter the actual date when the next bill arrives.",
+          "index_hp": "kWh, as printed on the bill. Optional: with two bills, Plug Ledger shows the energy billed between them.",
+          "index_hc": "Peak / off-peak contract only."
         }
       },
       "reconfigure": {
@@ -46,7 +76,6 @@
       "entity_not_found": "This entity does not exist (yet).",
       "not_energy": "Choose an energy sensor (device class energy).",
       "unsupported_unit": "Unsupported unit: kWh, Wh or MWh expected.",
-      "price_required": "Required for this contract.",
       "invalid_ranges": "Ranges not understood. Example: 22:30-06:30, 12:00-14:00.",
       "next_before_last": "The next reading must come after the last one."
     },
@@ -59,26 +88,82 @@
     "step": {
       "init": {
         "title": "Plug Ledger options",
-        "description": "Version 0.1 applies the current prices to every past day. Dated tariffs (correction or change) come with the next version.",
+        "description": "What do you want to change?",
+        "menu_options": {
+          "tariff": "Change the prices or the contract",
+          "bill": "Enter a new bill",
+          "admin": "Admin phone"
+        }
+      },
+      "tariff": {
+        "title": "Contract",
+        "description": "Choose the type of your electricity contract. The next screen only asks for the prices of this contract.",
         "data": {
-          "tariff_type": "Contract",
-          "price_base": "Base price per kWh",
+          "tariff_type": "Contract"
+        }
+      },
+      "prices_base": {
+        "title": "Base contract prices",
+        "description": "Price per kWh, taxes included, in the currency of Home Assistant.",
+        "data": {
+          "price_base": "Price per kWh",
+          "subscription": "Subscription per month"
+        },
+        "data_description": {
+          "subscription": "Standing charge per month, taxes included. It is shown apart, for the whole home: it does not belong to one device."
+        }
+      },
+      "prices_hp_hc": {
+        "title": "Peak / off-peak prices",
+        "description": "Prices per kWh, taxes included, in the currency of Home Assistant, and your off-peak ranges.",
+        "data": {
           "price_hp": "Peak price per kWh",
           "price_hc": "Off-peak price per kWh",
           "hc_ranges": "Off-peak ranges",
-          "last_reading": "Last meter reading",
-          "next_reading": "Next reading (estimated)",
-          "admin_notify_target": "Admin phone"
+          "subscription": "Subscription per month"
         },
         "data_description": {
-          "hc_ranges": "Local times, for example 22:30-06:30 or 01:00-07:00, 12:00-14:00. A change applies to the energy measured from now on."
+          "hc_ranges": "Local times, for example 22:30-06:30 or 01:00-07:00, 12:00-14:00.",
+          "subscription": "Standing charge per month, taxes included. It is shown apart, for the whole home: it does not belong to one device."
+        }
+      },
+      "change": {
+        "title": "Correction or change?",
+        "description": "**Correction**: the prices of the current billing period (since {period_start}) were wrong; past periods keep their prices.\n\n**Change**: the prices change from the date below; the previous prices stay for the days before it.",
+        "data": {
+          "change_kind": "Kind",
+          "effect_date": "Change date"
+        },
+        "data_description": {
+          "effect_date": "Used for a change only."
+        }
+      },
+      "bill": {
+        "title": "New bill",
+        "description": "The actual reading date printed on the bill closes the current period (started on {last_reading}). Then enter the next estimated reading date announced by the bill.",
+        "data": {
+          "reading_date": "Actual reading date",
+          "next_reading": "Next reading (estimated)",
+          "index_hp": "Meter index (base, or peak)",
+          "index_hc": "Off-peak meter index"
+        },
+        "data_description": {
+          "next_reading": "Date announced by your last bill (approximate). You will enter the actual date when the next bill arrives.",
+          "index_hp": "kWh, as printed on the bill. Optional: with two bills, Plug Ledger shows the energy billed between them.",
+          "index_hc": "Peak / off-peak contract only."
+        }
+      },
+      "admin": {
+        "title": "Admin phone",
+        "data": {
+          "admin_notify_target": "Admin phone"
         }
       }
     },
     "error": {
-      "price_required": "Required for this contract.",
       "invalid_ranges": "Ranges not understood. Example: 22:30-06:30, 12:00-14:00.",
-      "next_before_last": "The next reading must come after the last one."
+      "next_before_last": "The next reading must come after the last one.",
+      "before_last": "The reading date cannot come before the last one."
     }
   },
   "config_subentries": {
@@ -111,6 +196,12 @@
         "base": "Base (single price)",
         "hp_hc": "Peak / off-peak"
       }
+    },
+    "change_kind": {
+      "options": {
+        "correction": "Correction (current period only)",
+        "modification": "Change (from a date)"
+      }
     }
   },
   "entity": {
@@ -132,6 +223,12 @@
       },
       "admin_notify_target": {
         "name": "Admin phone"
+      },
+      "subscription_billing_period": {
+        "name": "Subscription current bill"
+      },
+      "billed_energy_last_period": {
+        "name": "Billed energy last period"
       }
     }
   },
@@ -142,15 +239,18 @@
         "step": {
           "confirm": {
             "title": "Actual meter reading date",
-            "description": "The estimated reading date ({date}) has come. When the bill arrives, enter the actual reading date printed on it: it closes the billing period. Then enter the next estimated date announced by the bill.",
+            "description": "The estimated reading date ({date}) has come. When the bill arrives, enter the actual reading date printed on it: it closes the billing period. Then enter the next estimated date announced by the bill, and the meter index if you want.",
             "data": {
-              "last_reading": "Actual reading date",
-              "next_reading": "Next reading (estimated)"
+              "reading_date": "Actual reading date",
+              "next_reading": "Next reading (estimated)",
+              "index_hp": "Meter index (base, or peak)",
+              "index_hc": "Off-peak meter index"
             }
           }
         },
         "error": {
-          "next_before_last": "The next reading must come after the last one."
+          "next_before_last": "The next reading must come after the last one.",
+          "before_last": "The reading date cannot come before the last one."
         },
         "abort": {
           "entry_not_found": "Plug Ledger is no longer set up."
@@ -165,6 +265,11 @@
   "exceptions": {
     "invalid_options": {
       "message": "Plug Ledger options cannot be read ({error}). Open the options and save them again."
+    }
+  },
+  "device": {
+    "contract": {
+      "name": "Contract"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 Kept in .storage/plug_ledger.<entry_id> (part of the Home Assistant backups).
 Energy is stored, never cost: the cost is computed with the tariff when read,
-so that dated tariffs (next version) can be applied to the past.
+so that dated tariffs apply to the past: each day at its own prices.
 """
 
 from __future__ import annotations
@@ -157,6 +157,18 @@ class Ledger:
                 hp += day_hp
                 hc += day_hc
         return hp, hc
+
+    def daily(self, source_id: str, first: date, last: date) -> list[tuple[date, float, float]]:
+        """(day, peak kWh, off-peak kWh) from first to last day, both included."""
+        src = self.sources.get(source_id)
+        if src is None or last < first:
+            return []
+        low, high = first.isoformat(), last.isoformat()
+        return [
+            (date.fromisoformat(day), day_hp, day_hc)
+            for day, (day_hp, day_hc) in sorted(src["days"].items())
+            if low <= day <= high
+        ]
 
     def data_since(self, source_id: str) -> date | None:
         """First day with data for a source (or first value seen)."""

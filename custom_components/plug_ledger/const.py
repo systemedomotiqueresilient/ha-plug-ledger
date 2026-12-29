@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "plug_ledger"
-VERSION: Final = "0.1.1"
+VERSION: Final = "0.2.0"
 TITLE: Final = "Plug Ledger"
 
 # Config entry data (the Home Assistant host is mandatory).
@@ -18,6 +18,18 @@ CONF_PRICE_BASE: Final = "price_base"
 CONF_PRICE_HP: Final = "price_hp"
 CONF_PRICE_HC: Final = "price_hc"
 CONF_HC_RANGES: Final = "hc_ranges"
+CONF_SUBSCRIPTION: Final = "subscription"
+CONF_TARIFFS: Final = "tariffs"
+CONF_FROM: Final = "from"
+CONF_BILLS: Final = "bills"
+CONF_READING_DATE: Final = "reading_date"
+CONF_INDEX_HP: Final = "index_hp"
+CONF_INDEX_HC: Final = "index_hc"
+CONF_CHANGE_KIND: Final = "change_kind"
+CONF_EFFECT_DATE: Final = "effect_date"
+CHANGE_CORRECTION: Final = "correction"
+CHANGE_MODIFICATION: Final = "modification"
+CHANGE_KINDS: Final = [CHANGE_CORRECTION, CHANGE_MODIFICATION]
 CONF_LAST_READING: Final = "last_reading"
 CONF_NEXT_READING: Final = "next_reading"
 

@@ -33,7 +33,7 @@ async def test_setup_creates_sensors(hass: HomeAssistant, loaded_entry) -> None:
     assert loaded_entry.state is ConfigEntryState.LOADED
     registry = er.async_get(hass)
     entities = er.async_entries_for_config_entry(registry, loaded_entry.entry_id)
-    assert len(entities) == 6  # five costs + admin phone
+    assert len(entities) == 8  # five costs + admin phone, two on the contract device
     admin = hass.states.get("sensor.lenovo_proxmox_admin_phone")
     assert admin.state == "notify.mobile_app_phone"
     assert admin.attributes["admin_phone_convention"] == 1
@@ -146,11 +146,13 @@ async def test_reading_date_repair_and_notification(
     result = await flow.async_step_init()
     assert result["step_id"] == "confirm"
     result = await flow.async_step_confirm(
-        {"last_reading": today.isoformat(), "next_reading": today.isoformat()}
+        {"reading_date": today.isoformat(), "next_reading": today.isoformat()}
     )
     assert result["errors"] == {"next_reading": "next_before_last"}
     nxt = (today + timedelta(days=360)).isoformat()
-    result = await flow.async_step_confirm({"last_reading": today.isoformat(), "next_reading": nxt})
+    result = await flow.async_step_confirm(
+        {"reading_date": today.isoformat(), "next_reading": nxt, "index_hp": 1200}
+    )
     assert result["type"] == "create_entry"
     await hass.async_block_till_done()
     assert config_entry.options[CONF_NEXT_READING] == nxt
@@ -174,8 +176,9 @@ def test_reading_due_message_languages(hass: HomeAssistant) -> None:
 
 async def test_invalid_options(hass: HomeAssistant, europe, config_entry) -> None:
     config_entry.add_to_hass(hass)
+    tariffs = [{**config_entry.options["tariffs"][0], "hc_ranges": "nonsense"}]
     hass.config_entries.async_update_entry(
-        config_entry, options={**config_entry.options, "hc_ranges": "nonsense"}
+        config_entry, options={**config_entry.options, "tariffs": tariffs}
     )
     await hass.config_entries.async_setup(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.SETUP_RETRY

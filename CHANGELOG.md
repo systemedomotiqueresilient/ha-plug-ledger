@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-30
+
+- **Contract screens split**: the contract type first, then only the prices of that contract (base price, or peak and off-peak prices with the ranges). Same in the options.
+- **Dated tariffs**: a price change asks *Change* (new prices from a date, the previous prices stay for the days before) or *Correction* (prices of the current billing period fixed from its start; past periods keep theirs). Each day is costed at its own prices.
+- **Subscription** per month (optional), dated with the prices; new *Contract* device with **Subscription current bill**.
+- **Bills**: options menu *Enter a new bill* (actual reading date that closes the period, next estimated date, optional meter index, base / peak and off-peak); the reading date repair asks the same. A bill with the same date corrects it. **Billed energy last period** from the index of the last two bills; an index going down is accepted (`index_decreased`).
+- Options become a menu: prices or contract, new bill, admin phone.
+- Migration of the config entry 1.2 → 1.3: current prices become the first dated tariff, the last reading the first bill.
+- README in English (`README.md`) and French (`README.fr.md`), from the ha-sdr templates 1.0.0.
+
 ## 0.1.1 — 2026-12-29
 
 Point raised by the catalog review (hacs/default #16790, frenck).

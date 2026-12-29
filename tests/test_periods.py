@@ -18,10 +18,10 @@ from custom_components.plug_ledger.periods import (
     average_daily_cost,
     compute,
 )
-from custom_components.plug_ledger.tariff import Tariff
+from custom_components.plug_ledger.tariff import TariffSchedule
 
 PARIS = ZoneInfo("Europe/Paris")
-TARIFF = Tariff(price_hp=0.25, price_hc=0.20, ranges=[])
+TARIFF = TariffSchedule([{"from": "", "tariff_type": "base", "price_base": 0.25}])
 
 
 def _ledger_with_days(hass, first: date, count: int, kwh: float = 1.0) -> Ledger:
@@ -40,7 +40,7 @@ def _ledger_with_days(hass, first: date, count: int, kwh: float = 1.0) -> Ledger
 def _ctx(ledger: Ledger, now: datetime) -> Context:
     return Context(
         ledger=ledger,
-        tariff=TARIFF,
+        schedule=TARIFF,
         now=now,
         last_reading=date(2026, 9, 21),
         next_reading=date(2027, 9, 21),
@@ -85,7 +85,7 @@ async def test_projection_first_day_and_after_due_date(hass) -> None:
     assert average == pytest.approx(0.25)  # 0.125 in half a day
     late = Context(
         ledger=ledger,
-        tariff=TARIFF,
+        schedule=TARIFF,
         now=datetime(2026, 12, 13, 12, tzinfo=PARIS),
         last_reading=date(2025, 12, 1),
         next_reading=date(2026, 12, 1),

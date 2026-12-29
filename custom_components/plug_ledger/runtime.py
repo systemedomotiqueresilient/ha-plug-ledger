@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -26,12 +27,14 @@ from homeassistant.util import dt as dt_util
 
 from .admin_phone import CONF_ADMIN_NOTIFY_TARGET, async_notify_admin
 from .const import (
+    CONF_BILLS,
     CONF_HOST_ENTITY,
     CONF_HOST_NAME,
     CONF_LAST_READING,
     CONF_NEXT_READING,
     CONF_SOURCE_ENTITY,
     CONF_SOURCE_NAME,
+    CONF_TARIFFS,
     DOMAIN,
     ISSUE_READING_DUE,
     ISSUE_SOURCE_MISSING,
@@ -41,7 +44,7 @@ from .const import (
 )
 from .ledger import Ledger
 from .periods import Context
-from .tariff import Tariff
+from .tariff import TariffSchedule
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -128,7 +131,8 @@ class PlugLedgerRuntime:
         self.entry = entry
         self.ledger = ledger
         self.sources = sources_of(hass, entry)
-        self.tariff = Tariff.from_options(entry.options)
+        self.schedule = TariffSchedule(entry.options[CONF_TARIFFS])
+        self.bills: list[dict[str, Any]] = list(entry.options.get(CONF_BILLS, []))
         self.last_reading = date.fromisoformat(entry.options[CONF_LAST_READING])
         self.next_reading = date.fromisoformat(entry.options[CONF_NEXT_READING])
 
@@ -136,7 +140,7 @@ class PlugLedgerRuntime:
         """Computation context at the current local time."""
         return Context(
             ledger=self.ledger,
-            tariff=self.tariff,
+            schedule=self.schedule,
             now=dt_util.as_local(now or dt_util.now()),
             last_reading=self.last_reading,
             next_reading=self.next_reading,
@@ -222,7 +226,7 @@ class PlugLedgerRuntime:
             entity_id=source.meter,
             value_kwh=value,
             moment=state.last_updated,
-            ranges=self.tariff.ranges,
+            ranges=self.schedule.at(dt_util.now().date()).ranges,
             tz=dt_util.get_default_time_zone(),
         )
 
@@ -233,6 +237,7 @@ class PlugLedgerRuntime:
         self.ledger.schedule_save()
         for source in self.sources:
             async_dispatcher_send(self.hass, self.signal(source.source_id))
+        async_dispatcher_send(self.hass, self.signal("contract"))
         self.check_reading_date()
 
     @callback

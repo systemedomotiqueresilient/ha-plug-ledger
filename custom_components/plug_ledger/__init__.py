@@ -13,8 +13,13 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 
 from .const import (
+    CONF_BILLS,
     CONF_HOST_ENTITY,
+    CONF_LAST_READING,
+    CONF_NEXT_READING,
+    CONF_READING_DATE,
     CONF_SOURCE_ENTITY,
+    CONF_TARIFFS,
     DOMAIN,
     ISSUE_READING_DUE,
     ISSUE_SOURCE_MISSING,
@@ -22,7 +27,7 @@ from .const import (
 )
 from .ledger import Ledger
 from .runtime import PlugLedgerConfigEntry, PlugLedgerRuntime, stable_id
-from .tariff import RangeError
+from .tariff import RangeError, tariff_entry
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
@@ -48,7 +53,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlugLedgerConfigEntry) -
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: PlugLedgerConfigEntry) -> bool:
-    """1.1 → 1.2: store the entity registry id of each sensor instead of its entity id."""
+    """1.1 → 1.2: entity registry ids. 1.2 → 1.3: dated tariffs and bills."""
     if entry.version > 1:
         return False
     if entry.minor_version < 2:
@@ -64,6 +69,15 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlugLedgerConfigEntry)
                 unique_id=meter,
             )
         hass.config_entries.async_update_entry(entry, data=data, minor_version=2)
+    if entry.minor_version < 3:
+        old = dict(entry.options)
+        options = {
+            CONF_TARIFFS: [tariff_entry(old)],
+            CONF_LAST_READING: old[CONF_LAST_READING],
+            CONF_NEXT_READING: old[CONF_NEXT_READING],
+            CONF_BILLS: [{CONF_READING_DATE: old[CONF_LAST_READING]}],
+        }
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
     return True
 
 

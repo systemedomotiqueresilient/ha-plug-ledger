@@ -16,21 +16,51 @@
         }
       },
       "contract": {
-        "title": "Contrat et période de facturation",
-        "description": "Prix au kWh, toutes taxes comprises, dans la devise de Home Assistant. Renseignez le prix de base, ou les prix heures pleines et heures creuses avec les plages d'heures creuses.",
+        "title": "Contrat",
+        "description": "Choisissez le type de votre contrat d'électricité. L'écran suivant ne demande que les prix de ce contrat.",
         "data": {
-          "tariff_type": "Contrat",
-          "price_base": "Prix de base au kWh",
-          "price_hp": "Prix heures pleines au kWh",
-          "price_hc": "Prix heures creuses au kWh",
+          "tariff_type": "Contrat"
+        }
+      },
+      "prices_base": {
+        "title": "Prix du contrat base",
+        "description": "Prix du kWh, toutes taxes comprises, dans la devise de Home Assistant.",
+        "data": {
+          "price_base": "Prix du kWh",
+          "subscription": "Abonnement par mois"
+        },
+        "data_description": {
+          "subscription": "Abonnement mensuel, toutes taxes comprises. Il est affiché à part, pour tout le logement : il n'appartient à aucun appareil."
+        }
+      },
+      "prices_hp_hc": {
+        "title": "Prix heures pleines / heures creuses",
+        "description": "Prix du kWh, toutes taxes comprises, dans la devise de Home Assistant, et vos plages d'heures creuses.",
+        "data": {
+          "price_hp": "Prix heures pleines du kWh",
+          "price_hc": "Prix heures creuses du kWh",
           "hc_ranges": "Plages d'heures creuses",
-          "last_reading": "Dernier relevé du compteur",
-          "next_reading": "Prochain relevé (estimé)"
+          "subscription": "Abonnement par mois"
         },
         "data_description": {
           "hc_ranges": "Heures locales, par exemple 22:30-06:30 ou 01:00-07:00, 12:00-14:00.",
+          "subscription": "Abonnement mensuel, toutes taxes comprises. Il est affiché à part, pour tout le logement : il n'appartient à aucun appareil."
+        }
+      },
+      "billing": {
+        "title": "Période de facturation",
+        "description": "D'après votre dernière facture : la date du relevé et celle, approximative, qu'elle annonce pour le suivant. L'index du compteur est facultatif.",
+        "data": {
+          "last_reading": "Dernier relevé du compteur",
+          "next_reading": "Prochain relevé (estimé)",
+          "index_hp": "Index du compteur (base, ou heures pleines)",
+          "index_hc": "Index heures creuses"
+        },
+        "data_description": {
           "last_reading": "Date du relevé sur votre dernière facture : début de la période de facturation en cours.",
-          "next_reading": "Date annoncée par votre dernière facture (approximative). Vous saisirez la date réelle à réception de la prochaine facture."
+          "next_reading": "Date annoncée par votre dernière facture (approximative). Vous saisirez la date réelle à réception de la prochaine facture.",
+          "index_hp": "En kWh, tel qu'imprimé sur la facture. Facultatif : avec deux factures, Plug Ledger affiche l'énergie facturée entre les deux.",
+          "index_hc": "Contrat heures pleines / heures creuses seulement."
         }
       },
       "reconfigure": {
@@ -46,7 +76,6 @@
       "entity_not_found": "Cette entité n'existe pas (encore).",
       "not_energy": "Choisissez un capteur d'énergie (classe energy).",
       "unsupported_unit": "Unité non prise en charge : kWh, Wh ou MWh attendu.",
-      "price_required": "Obligatoire pour ce contrat.",
       "invalid_ranges": "Plages non comprises. Exemple : 22:30-06:30, 12:00-14:00.",
       "next_before_last": "Le prochain relevé doit venir après le dernier."
     },
@@ -59,26 +88,82 @@
     "step": {
       "init": {
         "title": "Options de Plug Ledger",
-        "description": "La version 0.1 applique les prix actuels à tous les jours passés. Les tarifs datés (correction ou modification) arrivent avec la prochaine version.",
+        "description": "Que voulez-vous changer ?",
+        "menu_options": {
+          "tariff": "Changer les prix ou le contrat",
+          "bill": "Saisir une nouvelle facture",
+          "admin": "Téléphone admin"
+        }
+      },
+      "tariff": {
+        "title": "Contrat",
+        "description": "Choisissez le type de votre contrat d'électricité. L'écran suivant ne demande que les prix de ce contrat.",
         "data": {
-          "tariff_type": "Contrat",
-          "price_base": "Prix de base au kWh",
-          "price_hp": "Prix heures pleines au kWh",
-          "price_hc": "Prix heures creuses au kWh",
-          "hc_ranges": "Plages d'heures creuses",
-          "last_reading": "Dernier relevé du compteur",
-          "next_reading": "Prochain relevé (estimé)",
-          "admin_notify_target": "Téléphone admin"
+          "tariff_type": "Contrat"
+        }
+      },
+      "prices_base": {
+        "title": "Prix du contrat base",
+        "description": "Prix du kWh, toutes taxes comprises, dans la devise de Home Assistant.",
+        "data": {
+          "price_base": "Prix du kWh",
+          "subscription": "Abonnement par mois"
         },
         "data_description": {
-          "hc_ranges": "Heures locales, par exemple 22:30-06:30 ou 01:00-07:00, 12:00-14:00. Un changement s'applique à l'énergie mesurée à partir de maintenant."
+          "subscription": "Abonnement mensuel, toutes taxes comprises. Il est affiché à part, pour tout le logement : il n'appartient à aucun appareil."
+        }
+      },
+      "prices_hp_hc": {
+        "title": "Prix heures pleines / heures creuses",
+        "description": "Prix du kWh, toutes taxes comprises, dans la devise de Home Assistant, et vos plages d'heures creuses.",
+        "data": {
+          "price_hp": "Prix heures pleines du kWh",
+          "price_hc": "Prix heures creuses du kWh",
+          "hc_ranges": "Plages d'heures creuses",
+          "subscription": "Abonnement par mois"
+        },
+        "data_description": {
+          "hc_ranges": "Heures locales, par exemple 22:30-06:30 ou 01:00-07:00, 12:00-14:00.",
+          "subscription": "Abonnement mensuel, toutes taxes comprises. Il est affiché à part, pour tout le logement : il n'appartient à aucun appareil."
+        }
+      },
+      "change": {
+        "title": "Correction ou modification ?",
+        "description": "**Correction** : les prix de la période de facturation en cours (depuis le {period_start}) étaient faux ; les périodes passées gardent leurs prix.\n\n**Modification** : les prix changent à partir de la date ci-dessous ; les anciens prix restent pour les jours d'avant.",
+        "data": {
+          "change_kind": "Nature du changement",
+          "effect_date": "Date de la modification"
+        },
+        "data_description": {
+          "effect_date": "Utilisée seulement pour une modification."
+        }
+      },
+      "bill": {
+        "title": "Nouvelle facture",
+        "description": "La date réelle du relevé, imprimée sur la facture, clôt la période en cours (commencée le {last_reading}). Saisissez ensuite la prochaine date de relevé estimée annoncée par la facture.",
+        "data": {
+          "reading_date": "Date réelle du relevé",
+          "next_reading": "Prochain relevé (estimé)",
+          "index_hp": "Index du compteur (base, ou heures pleines)",
+          "index_hc": "Index heures creuses"
+        },
+        "data_description": {
+          "next_reading": "Date annoncée par votre dernière facture (approximative). Vous saisirez la date réelle à réception de la prochaine facture.",
+          "index_hp": "En kWh, tel qu'imprimé sur la facture. Facultatif : avec deux factures, Plug Ledger affiche l'énergie facturée entre les deux.",
+          "index_hc": "Contrat heures pleines / heures creuses seulement."
+        }
+      },
+      "admin": {
+        "title": "Téléphone admin",
+        "data": {
+          "admin_notify_target": "Téléphone admin"
         }
       }
     },
     "error": {
-      "price_required": "Obligatoire pour ce contrat.",
       "invalid_ranges": "Plages non comprises. Exemple : 22:30-06:30, 12:00-14:00.",
-      "next_before_last": "Le prochain relevé doit venir après le dernier."
+      "next_before_last": "Le prochain relevé doit venir après le dernier.",
+      "before_last": "La date du relevé ne peut pas précéder la dernière."
     }
   },
   "config_subentries": {
@@ -111,6 +196,12 @@
         "base": "Base (prix unique)",
         "hp_hc": "Heures pleines / heures creuses"
       }
+    },
+    "change_kind": {
+      "options": {
+        "correction": "Correction (période en cours seulement)",
+        "modification": "Modification (à partir d'une date)"
+      }
     }
   },
   "entity": {
@@ -132,6 +223,12 @@
       },
       "admin_notify_target": {
         "name": "Téléphone admin"
+      },
+      "subscription_billing_period": {
+        "name": "Abonnement facture en cours"
+      },
+      "billed_energy_last_period": {
+        "name": "Énergie facturée dernière période"
       }
     }
   },
@@ -142,15 +239,18 @@
         "step": {
           "confirm": {
             "title": "Date réelle du relevé",
-            "description": "La date de relevé estimée ({date}) est atteinte. À réception de la facture, saisissez la date réelle du relevé qui y figure : elle clôt la période de facturation. Saisissez ensuite la prochaine date estimée annoncée par la facture.",
+            "description": "La date de relevé estimée ({date}) est atteinte. À réception de la facture, saisissez la date réelle du relevé qui y figure : elle clôt la période de facturation. Saisissez ensuite la prochaine date estimée annoncée par la facture, et l'index du compteur si vous le souhaitez.",
             "data": {
-              "last_reading": "Date réelle du relevé",
-              "next_reading": "Prochain relevé (estimé)"
+              "reading_date": "Date réelle du relevé",
+              "next_reading": "Prochain relevé (estimé)",
+              "index_hp": "Index du compteur (base, ou heures pleines)",
+              "index_hc": "Index heures creuses"
             }
           }
         },
         "error": {
-          "next_before_last": "Le prochain relevé doit venir après le dernier."
+          "next_before_last": "Le prochain relevé doit venir après le dernier.",
+          "before_last": "La date du relevé ne peut pas précéder la dernière."
         },
         "abort": {
           "entry_not_found": "Plug Ledger n'est plus configurée."
@@ -165,6 +265,11 @@
   "exceptions": {
     "invalid_options": {
       "message": "Les options de Plug Ledger sont illisibles ({error}). Ouvrez les options et enregistrez-les de nouveau."
+    }
+  },
+  "device": {
+    "contract": {
+      "name": "Contrat"
     }
   }
 }

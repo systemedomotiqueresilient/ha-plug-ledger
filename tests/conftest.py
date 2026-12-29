@@ -24,13 +24,30 @@ HOST = "sensor.host_energy"
 PLUG = "sensor.radiator_energy"
 ENERGY = {"device_class": "energy", "unit_of_measurement": "kWh", "state_class": "total_increasing"}
 
-OPTIONS: dict[str, Any] = {
+# Options of config entry 1.2 (0.1.x), migrated to 1.3 at setup.
+OPTIONS_V12: dict[str, Any] = {
     CONF_TARIFF_TYPE: TARIFF_HPHC,
     CONF_PRICE_HP: 0.25,
     CONF_PRICE_HC: 0.20,
     CONF_HC_RANGES: "22:00-06:00",
     CONF_LAST_READING: "2026-09-21",
     CONF_NEXT_READING: "2027-09-18",
+}
+
+OPTIONS: dict[str, Any] = {
+    "tariffs": [
+        {
+            "from": "",
+            CONF_TARIFF_TYPE: TARIFF_HPHC,
+            CONF_PRICE_HP: 0.25,
+            CONF_PRICE_HC: 0.20,
+            CONF_HC_RANGES: "22:00-06:00",
+            "subscription": 15.0,
+        }
+    ],
+    CONF_LAST_READING: "2026-09-21",
+    CONF_NEXT_READING: "2027-09-18",
+    "bills": [{"reading_date": "2026-09-21"}],
 }
 
 
@@ -53,6 +70,8 @@ def config_entry() -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         title="Plug Ledger",
+        version=1,
+        minor_version=3,
         data={
             CONF_HOST_ENTITY: HOST,
             CONF_HOST_NAME: "Lenovo Proxmox",

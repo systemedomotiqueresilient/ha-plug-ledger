@@ -11,7 +11,7 @@ from typing import Any
 
 from .const import MIN_ESTIMATE_SECONDS
 from .ledger import Ledger
-from .tariff import Tariff
+from .tariff import TariffSchedule
 
 KEY_YESTERDAY = "cost_yesterday"
 KEY_LAST_7_DAYS = "cost_last_7_days"
@@ -36,10 +36,15 @@ class Context:
     """Everything a computation needs."""
 
     ledger: Ledger
-    tariff: Tariff
+    schedule: TariffSchedule
     now: datetime  # local time
     last_reading: date
     next_reading: date
+
+
+def cost(ctx: Context, source_id: str, first: date, last: date) -> float:
+    """Cost of a source from first to last day, each day at its own prices."""
+    return ctx.schedule.cost(ctx.ledger.daily(source_id, first, last))
 
 
 def _window(ctx: Context, key: str) -> tuple[date, date]:
@@ -62,7 +67,7 @@ def period_cost(ctx: Context, source_id: str, key: str) -> Result:
     first, last = _window(ctx, key)
     hp, hc = ctx.ledger.energy(source_id, first, last)
     return Result(
-        round(ctx.tariff.cost(hp, hc), 2),
+        round(cost(ctx, source_id, first, last), 2),
         {
             "period_start": first.isoformat(),
             "period_end": last.isoformat(),
@@ -87,14 +92,13 @@ def average_daily_cost(ctx: Context, source_id: str) -> tuple[float | None, int]
     first = max(since, today - timedelta(days=7))
     complete_days = (today - first).days
     if complete_days > 0:
-        hp, hc = ctx.ledger.energy(source_id, first, today - timedelta(days=1))
-        return ctx.tariff.cost(hp, hc) / complete_days, complete_days
+        yesterday = today - timedelta(days=1)
+        return cost(ctx, source_id, first, yesterday) / complete_days, complete_days
     midnight = ctx.now.replace(hour=0, minute=0, second=0, microsecond=0)
     elapsed = (ctx.now - midnight).total_seconds()
     if elapsed < MIN_ESTIMATE_SECONDS:
         return None, 0
-    hp, hc = ctx.ledger.energy(source_id, today, today)
-    return ctx.tariff.cost(hp, hc) * 86400 / elapsed, 0
+    return cost(ctx, source_id, today, today) * 86400 / elapsed, 0
 
 
 def projected_cost(ctx: Context, source_id: str) -> Result:
@@ -108,8 +112,7 @@ def projected_cost(ctx: Context, source_id: str) -> Result:
     if average is None or since is None:
         return Result(None)
     today = ctx.now.date()
-    hp, hc = ctx.ledger.energy(source_id, ctx.last_reading, today)
-    so_far = ctx.tariff.cost(hp, hc)
+    so_far = cost(ctx, source_id, ctx.last_reading, today)
     missing = max(0, (min(since, ctx.next_reading) - ctx.last_reading).days)
     midnight = ctx.now.replace(hour=0, minute=0, second=0, microsecond=0)
     rest_of_today = 1 - (ctx.now - midnight).total_seconds() / 86400

@@ -18,6 +18,12 @@
       },
       "admin_notify_target": {
         "default": "mdi:cellphone-message"
+      },
+      "subscription_billing_period": {
+        "default": "mdi:file-document-outline"
+      },
+      "billed_energy_last_period": {
+        "default": "mdi:meter-electric-outline"
       }
     }
   }
