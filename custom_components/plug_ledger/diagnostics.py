@@ -26,6 +26,7 @@ async def async_get_config_entry_diagnostics(
             {
                 "source": "host" if source.subentry_id is None else "device",
                 "entity_id": source.entity_id,
+                "followed_by_registry_id": source.meter != source.entity_id,
                 "days_recorded": len(stored.get("days", {})),
                 "data_since": since.isoformat() if since else None,
                 "has_last_value": stored.get("last_value") is not None,

@@ -6,7 +6,7 @@ with your own contract: base or peak / off-peak, and your billing period.
 
 [Français plus bas](#français)
 
-> Version 0.1.0. A project of [SDR – Système Domotique Résilient](https://systemedomotiqueresilient.substack.com): local-first, no cloud, no third-party service.
+> Version 0.1.1. A project of [SDR – Système Domotique Résilient](https://systemedomotiqueresilient.substack.com): local-first, no cloud, no third-party service.
 
 ## Why the Home Assistant host first?
 
@@ -109,6 +109,8 @@ The host device also has the diagnostic sensor *Admin phone*.
 
 - **A cost stays unknown**: the energy sensor has not given a usable value yet (unavailable, or unit other than kWh, Wh or MWh).
 - **The projected cost is unknown on the first day**: it needs one hour of measurement.
+- **Renamed sensor**: Plug Ledger follows the sensor by its entity registry id, so renaming it changes nothing. A sensor without unique ID (some YAML sensors) is followed by its entity ID: after renaming it, choose it again.
+- **Repair "Energy sensor of … not found"**: the sensor was deleted or its integration is not loaded. Past days are kept; choose another sensor (*Reconfigure* for the host, or delete and add again the measured device).
 - **The values look too high after replacing a plug**: add the new plug as a new device, or use *Reconfigure* for the host; the counter of the new plug is never mixed with the old one.
 - Diagnostics (⋮ → *Download diagnostics*) give the configuration and the number of recorded days, no history.
 
@@ -167,6 +169,11 @@ Home Assistant **2026.3** ou plus récent.
 - **Étape 2** : contrat (base ou HP/HC), prix au kWh TTC, plages d'heures creuses (`22:30-06:30`, ou `22h30-6h30`), date du dernier relevé et date estimée du prochain.
 - **Options** (roue dentée) : contrat, prix, plages, dates, téléphone admin. **Reconfigurer** (menu ⋮) : changer le capteur de l'hôte. **Ajouter un appareil mesuré** : un par appareil.
 - Un capteur en watts seulement : créez d'abord un compteur en kWh avec l'entrée native *Intégrale* (méthode *Gauche*).
+
+### Dépannage
+
+- **Capteur renommé** : Plug Ledger suit le capteur par son identifiant dans le registre des entités : le renommer ne change rien. Un capteur sans identifiant unique (certains capteurs YAML) est suivi par son nom d'entité : après un renommage, choisissez-le de nouveau.
+- **Réparation « Capteur d'énergie de … introuvable »** : le capteur a été supprimé, ou son intégration n'est pas chargée. Les jours passés sont conservés ; choisissez un autre capteur (*Reconfigurer* pour l'hôte, ou supprimez puis ajoutez de nouveau l'appareil mesuré).
 
 ### Limites connues
 

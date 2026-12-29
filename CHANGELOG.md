@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 — 2026-12-29
+
+Point raised by the catalog review (hacs/default #16790, frenck).
+
+- Followed energy sensors are now stored by their **entity registry id**: renaming a sensor in Home Assistant no longer stops its costs. A rename is followed at once (the entry reloads) and the last meter value is kept, so no energy is lost.
+- Migration of existing entries (config entry 1.1 → 1.2): host and measured devices converted to registry ids; the ledger keeps its baseline. Sensors without unique ID stay followed by entity id.
+- New repair, one per device, when its energy sensor cannot be found (deleted, or integration not loaded); it goes away when the sensor is back or replaced. Removed with the integration.
+- Diagnostics tell whether each source is followed by registry id.
+- README: troubleshooting for renamed and missing sensors (EN/FR).
+
 ## 0.1.0 — 2026-12-13
 
 First version, for the catalog request.

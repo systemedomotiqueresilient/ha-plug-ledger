@@ -156,6 +156,10 @@
           "entry_not_found": "Plug Ledger is no longer set up."
         }
       }
+    },
+    "source_missing": {
+      "title": "Energy sensor of {name} not found",
+      "description": "Plug Ledger can no longer find the energy sensor of **{name}**: it was deleted, or its integration is not loaded. Its costs are no longer updated (the past days are kept).\n\nIf the sensor comes back, this message disappears at the next start of Plug Ledger. Otherwise, choose another sensor: **Reconfigure** for the Home Assistant host, or delete this measured device and add it again with the new sensor."
     }
   },
   "exceptions": {

@@ -63,6 +63,13 @@ class Ledger:
         """Delete the file (integration removed)."""
         await self._store.async_remove()
 
+    def rename_meter(self, source_id: str, old: str, new: str) -> None:
+        """Same meter under a new identifier: keep its last value (no lost delta)."""
+        src = self.sources.get(source_id)
+        if src is not None and old != new and src["entity_id"] == old:
+            src["entity_id"] = new
+            self.schedule_save()
+
     def keep_only(self, source_ids: set[str]) -> None:
         """Forget sources that are no longer configured."""
         for source_id in set(self.sources) - source_ids:

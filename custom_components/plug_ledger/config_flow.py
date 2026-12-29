@@ -46,7 +46,7 @@ from .const import (
     TARIFF_TYPES,
     TITLE,
 )
-from .runtime import energy_kwh
+from .runtime import energy_kwh, resolve, stable_id
 from .tariff import RangeError, format_ranges, parse_ranges
 
 DEFAULT_HC_RANGES = "22:00-06:00"
@@ -161,6 +161,8 @@ class PlugLedgerConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the config flow."""
 
     VERSION = 1
+    # 1.2: sensors stored by entity registry id (renames are followed).
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         """Initialise."""
@@ -173,7 +175,7 @@ class PlugLedgerConfigFlow(ConfigFlow, domain=DOMAIN):
             error = check_energy_entity(self.hass, user_input[CONF_HOST_ENTITY])
             if error is None:
                 self._data = {
-                    CONF_HOST_ENTITY: user_input[CONF_HOST_ENTITY],
+                    CONF_HOST_ENTITY: stable_id(self.hass, user_input[CONF_HOST_ENTITY]),
                     CONF_HOST_NAME: user_input[CONF_HOST_NAME].strip() or "Home Assistant",
                     CONF_ADMIN_NOTIFY_TARGET: normalize_target(
                         user_input.get(CONF_ADMIN_NOTIFY_TARGET)
@@ -220,7 +222,7 @@ class PlugLedgerConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_update_reload_and_abort(
                     entry,
                     data_updates={
-                        CONF_HOST_ENTITY: user_input[CONF_HOST_ENTITY],
+                        CONF_HOST_ENTITY: stable_id(self.hass, user_input[CONF_HOST_ENTITY]),
                         CONF_HOST_NAME: user_input[CONF_HOST_NAME].strip() or "Home Assistant",
                     },
                 )
@@ -228,7 +230,8 @@ class PlugLedgerConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_HOST_ENTITY, default=entry.data[CONF_HOST_ENTITY]
+                    CONF_HOST_ENTITY,
+                    default=resolve(self.hass, entry.data[CONF_HOST_ENTITY]) or vol.UNDEFINED,
                 ): _ENERGY_ENTITY,
                 vol.Required(
                     CONF_HOST_NAME, default=entry.data[CONF_HOST_NAME]
@@ -287,17 +290,19 @@ class SourceSubentryFlow(ConfigSubentryFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             entity_id = user_input[CONF_SOURCE_ENTITY]
-            used = {entry.data[CONF_HOST_ENTITY]} | {
+            meters = [entry.data[CONF_HOST_ENTITY]] + [
                 sub.data[CONF_SOURCE_ENTITY] for sub in entry.subentries.values()
-            }
+            ]
+            used = {resolve(self.hass, meter) for meter in meters}
             error = "already_followed" if entity_id in used else None
             error = error or check_energy_entity(self.hass, entity_id)
             if error is None:
                 name = user_input[CONF_SOURCE_NAME].strip() or entity_id
+                meter = stable_id(self.hass, entity_id)
                 return self.async_create_entry(
                     title=name,
-                    data={CONF_SOURCE_ENTITY: entity_id, CONF_SOURCE_NAME: name},
-                    unique_id=entity_id,
+                    data={CONF_SOURCE_ENTITY: meter, CONF_SOURCE_NAME: name},
+                    unique_id=meter,
                 )
             errors[CONF_SOURCE_ENTITY] = error
         schema = vol.Schema(

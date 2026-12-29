@@ -156,6 +156,10 @@
           "entry_not_found": "Plug Ledger n'est plus configurée."
         }
       }
+    },
+    "source_missing": {
+      "title": "Capteur d'énergie de {name} introuvable",
+      "description": "Plug Ledger ne trouve plus le capteur d'énergie de **{name}** : il a été supprimé, ou son intégration n'est pas chargée. Ses coûts ne sont plus mis à jour (les jours passés sont conservés).\n\nSi le capteur revient, ce message disparaît au prochain démarrage de Plug Ledger. Sinon, choisissez un autre capteur : **Reconfigurer** pour l'hôte de Home Assistant, ou supprimez cet appareil mesuré et ajoutez-le de nouveau avec le nouveau capteur."
     }
   },
   "exceptions": {

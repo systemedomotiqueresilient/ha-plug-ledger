@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "plug_ledger"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.1.1"
 TITLE: Final = "Plug Ledger"
 
 # Config entry data (the Home Assistant host is mandatory).
@@ -45,5 +45,6 @@ RESET_TOLERANCE: Final = 0.1
 MIN_ESTIMATE_SECONDS: Final = 3600
 
 ISSUE_READING_DUE: Final = "reading_date_passed"
+ISSUE_SOURCE_MISSING: Final = "source_missing"
 
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update_{{}}"
